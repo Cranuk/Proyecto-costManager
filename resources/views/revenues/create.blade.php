@@ -47,7 +47,7 @@ $route = isset($edit) ? 'revenues.update' : 'revenues.save';
         </select>
 
         <label for="revenue_date" class="label-text">Fecha de ingreso:</label>
-        <input type="date" name="revenue_date" class="input-text" value="{{ $edit->revenue_date?->format('Y-m-d') ?? '' }}" required>
+        <input type="date" name="revenue_date" class="input-text" value="{{ isset($edit) ? $edit->revenue_date->format('Y-m-d') : '' }}" required>
 
         <label for="amount" class="label-text">Cantidad:</label>
         <input type="number" name="amount" class="input-text" value="{{ $edit->amount ?? '' }}">
