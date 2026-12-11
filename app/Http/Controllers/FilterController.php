@@ -11,8 +11,8 @@ class FilterController extends Controller
 {
     public function date(){
         $currentYear = Carbon::now()->year; // Año actual
-        $startYear = 2020; // NOTE: año limite inferior
-        $endYear = $currentYear; // NOTE: limite seria el año actual
+        $startYear = $currentYear; // NOTE: año limite es el actual
+        $endYear = 2020; // NOTE: limite seria el inicio de la nueva decada
         $years = range($startYear, $endYear); // NOTE: Generamos los anios entre esos rangos
         
         // NOTE: Generamos los meses en formato traducido
@@ -39,8 +39,8 @@ class FilterController extends Controller
         }
 
         $query = DB::table($tableName)
-            ->whereMonth('created_at', '=', $month)
-            ->whereYear('created_at', '=', $year);
+            ->whereMonth($tableName === 'expenses' ? 'expense_date' : 'revenue_date', '=', $month)
+            ->whereYear($tableName === 'expenses' ? 'expense_date' : 'revenue_date', '=', $year);
 
         $records = $query->paginate(5)->appends($request->query());
         $count = $records->count();

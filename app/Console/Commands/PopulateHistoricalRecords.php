@@ -20,8 +20,8 @@ class PopulateHistoricalRecords extends Command
         $this->info('Iniciando generación de reportes históricos...');
 
         // 1. Buscamos la fecha del registro mas antiguo entre Ingresos y Egresos
-        $oldestExpense = Expense::min('created_at');
-        $oldestRevenue = Revenue::min('created_at');
+        $oldestExpense = Expense::min('expense_date');
+        $oldestRevenue = Revenue::min('revenue_date');
 
         if (!$oldestExpense && !$oldestRevenue) {
             $this->warn('No hay datos históricos registrados en la base de datos.');

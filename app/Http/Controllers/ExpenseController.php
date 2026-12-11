@@ -14,9 +14,9 @@ class ExpenseController extends Controller
     public function index(){
         $month = Carbon::now()->month;
         $year = Carbon::now()->year;
-        $expenses = Expense::whereMonth('created_at','=',$month)
-                    ->whereYear('created_at','=',$year)
-                    ->orderBy('created_at','desc')
+        $expenses = Expense::whereMonth('expense_date','=',$month)
+                    ->whereYear('expense_date','=',$year)
+                    ->orderBy('expense_date','desc')
                     ->paginate(5);
         $count = $expenses->total();
 
@@ -55,20 +55,21 @@ class ExpenseController extends Controller
     }
 
     public function update(Request $request){
-        try {
-            $id = $request -> input('id');
-            $category = $request -> input('category');
-            $date = $request -> input('date');
-            $description = $request -> input('description');
-            $amount = $request -> input('amount');
-            $fullDate = Carbon::parse($date)->setTimeFrom(Carbon::now());
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:expenses,id'],
+            'category' => ['required', 'integer', 'exists:categories,id'],
+            'description' => ['nullable', 'string'],
+            'amount' => ['required', 'integer'],
+            'expense_date' => ['required', 'date'],
+        ]);
 
-            $expense = Expense::find($id);
+        try {
+            $expense = Expense::findOrFail($validated['id']);
             $expense->update([
-                'category_id' => $category,
-                'description' => $description,
-                'amount' => $amount,
-                'created_at' => $fullDate,
+                'category_id' => $validated['category'],
+                'description' => $validated['description'],
+                'amount' => $validated['amount'],
+                'expense_date' => $validated['expense_date'],
             ]);
             return redirect()->route('expenses.index')
                             ->with('status', 'Operación realizada con éxito.');
@@ -79,18 +80,19 @@ class ExpenseController extends Controller
     }
 
     public function save(Request $request){
-        try {
-            $description = $request -> input('description');
-            $amount = $request -> input('amount');
-            $category = $request -> input('category');
-            $date = $request -> input('date');
-            $fullDate = Carbon::parse($date)->setTimeFrom(Carbon::now());
+        $validated = $request->validate([
+            'category' => ['required', 'integer', 'exists:categories,id'],
+            'description' => ['nullable', 'string'],
+            'amount' => ['required', 'integer'],
+            'expense_date' => ['required', 'date'],
+        ]);
 
+        try {
             Expense::create([
-                'category_id' => $category,
-                'description' => $description,
-                'amount' => $amount,
-                'created_at' => $fullDate,
+                'category_id' => $validated['category'],
+                'description' => $validated['description'],
+                'amount' => $validated['amount'],
+                'expense_date' => $validated['expense_date'],
             ]);
             return redirect()->route('expenses.index')
                             ->with('status', 'Operación realizada con éxito.');

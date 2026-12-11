@@ -14,9 +14,9 @@ class RevenueController extends Controller
     public function index(){
         $month = Carbon::now()->month;
         $year = Carbon::now()->year;
-        $revenues = Revenue::whereMonth('created_at','=',$month)
-                    ->whereYear('created_at','=',$year)
-                    ->orderBy('created_at','desc')
+        $revenues = Revenue::whereMonth('revenue_date','=',$month)
+                    ->whereYear('revenue_date','=',$year)
+                    ->orderBy('revenue_date','desc')
                     ->paginate(5);
         $count = $revenues->total();
         return view('revenues.index',[
@@ -54,20 +54,21 @@ class RevenueController extends Controller
     }
 
     public function update(Request $request){
-        try {
-            $id = $request -> input('id');
-            $category = $request -> input('category');
-            $date = $request -> input('date');
-            $description = $request -> input('description');
-            $amount = $request -> input('amount');
-            $fullDate = Carbon::parse($date)->setTimeFrom(Carbon::now());
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:revenues,id'],
+            'category' => ['required', 'integer', 'exists:categories,id'],
+            'description' => ['nullable', 'string'],
+            'amount' => ['required', 'integer'],
+            'revenue_date' => ['required', 'date'],
+        ]);
 
-            $revenue = Revenue::find($id);
+        try {
+            $revenue = Revenue::findOrFail($validated['id']);
             $revenue->update([
-                        'category_id' => $category, 
-                        'description' => $description,
-                        'amount' => $amount,
-                        'created_at' => $fullDate
+                        'category_id' => $validated['category'],
+                        'description' => $validated['description'],
+                        'amount' => $validated['amount'],
+                        'revenue_date' => $validated['revenue_date']
                     ]);
             return redirect()->route('revenues.index')
                             ->with('status', 'Operación realizada con éxito.');
@@ -78,14 +79,19 @@ class RevenueController extends Controller
     }
 
     public function save(Request $request){
+        $validated = $request->validate([
+            'category' => ['required', 'integer', 'exists:categories,id'],
+            'description' => ['nullable', 'string'],
+            'amount' => ['required', 'integer'],
+            'revenue_date' => ['required', 'date'],
+        ]);
+
         try {
-            $description = $request -> input('description');
-            $amount = $request -> input('amount');
-            $category = $request -> input('category');
             Revenue::create([
-                        'category_id' => $category,
-                        'description' => $description,
-                        'amount' => $amount
+                        'category_id' => $validated['category'],
+                        'description' => $validated['description'],
+                        'amount' => $validated['amount'],
+                        'revenue_date' => $validated['revenue_date']
                     ]);
             return redirect()->route('revenues.index')
                             ->with('status', 'Operación realizada con éxito.');

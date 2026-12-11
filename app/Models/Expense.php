@@ -15,8 +15,15 @@ class Expense extends Model
         'category_id',
         'description',
         'amount',
-        'created_at',
+        'expense_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'expense_date' => 'date',
+        ];
+    }
 
     public function category(){
         return $this->belongsTo(Category::class);

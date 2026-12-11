@@ -40,8 +40,7 @@
                 </td>
                 <td>{{ $revenue->description }}</td>
                 <td>
-                    <!--NOTE: se pone la fecha que se creo dado que ahora se muestra los ingresos solo del mes actual-->
-                    @formatDate($revenue->created_at)
+                    @formatDate($revenue->revenue_date)
                     <!--NOTE: creamos una directiva de blade para la funcion helper para formato de fecha -->
                 </td>
                 <td>

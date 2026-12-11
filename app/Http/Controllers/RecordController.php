@@ -26,8 +26,8 @@ class RecordController extends Controller
         $start = $date->copy()->startOfMonth();
         $end   = $date->copy()->endOfMonth();
 
-        $expenses = Expense::whereBetween('created_at', [$start, $end])->get();
-        $revenues = Revenue::whereBetween('created_at', [$start, $end])->get();
+        $expenses = Expense::whereBetween('expense_date', [$start, $end])->get();
+        $revenues = Revenue::whereBetween('revenue_date', [$start, $end])->get();
         
         $pdf = Pdf::loadView('reports.pdf', [
             'title'         => 'Reporte mensual de gastos e ingresos:',

@@ -34,7 +34,7 @@ class Helpers
         $start = Carbon::create($year, $month, 1)->startOfMonth();
         $end   = $start->copy()->endOfMonth();
 
-        return Expense::whereBetween('created_at', [$start, $end])->sum('amount');
+        return Expense::whereBetween('expense_date', [$start, $end])->sum('amount');
     }
 
     public static function getBalancePositive(?int $month = null, ?int $year = null)
@@ -45,12 +45,11 @@ class Helpers
         $start = Carbon::create($year, $month, 1)->startOfMonth();
         $end   = $start->copy()->endOfMonth();
 
-        return Revenue::whereBetween('created_at', [$start, $end])->sum('amount');
+        return Revenue::whereBetween('revenue_date', [$start, $end])->sum('amount');
     }
 
     public static function getBalance(?int $month = null, ?int $year = null)
     {
-        // CORREGIDO: Pasamos tanto el mes como el año a ambas funciones
         $balanceNegative = self::getBalanceNegative($month, $year);
         $balancePositive = self::getBalancePositive($month, $year);
         
@@ -94,7 +93,7 @@ class Helpers
         $monthName = ucfirst($start->translatedFormat('F Y'));
 
         $expenseCategory = Category::withSum(['expenses' => function($query) use ($start, $end) {
-                $query->whereBetween('created_at', [$start, $end]);
+                $query->whereBetween('expense_date', [$start, $end]);
             }], 'amount')
             ->where('typeCategory', 1)
             ->get();
